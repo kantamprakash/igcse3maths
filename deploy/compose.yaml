@@ -1,0 +1,15 @@
+# Maths Adventure: static site served by nginx, reached through the existing Caddy
+# reverse proxy (playwrightlabs-cert) on its Docker network. No ports published.
+services:
+  web:
+    image: nginx:1.27-alpine
+    container_name: maths-adventure
+    restart: unless-stopped
+    volumes:
+      - ./site:/usr/share/nginx/html:ro
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    networks: [proxy]
+networks:
+  proxy:
+    name: playwrightlabs-cert_default
+    external: true
