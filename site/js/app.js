@@ -19,6 +19,9 @@ const BADGES = [
   { id: 'daily', e: '📅', t: 'Daily Hero', d: 'Finish a Daily Quiz' },
   { id: 'rich', e: '💰', t: 'Coin Saver', d: 'Earn 1000 coins in total' },
   { id: 'hard', e: '🦁', t: 'Brave Lion', d: 'Get 3 stars on a Hard round' },
+  { id: 'ttblast', e: '🚀', t: 'Rocket Brain', d: 'Score 30+ in a 60-Second Blast' },
+  { id: 'tttest', e: '🎯', t: 'Bullseye', d: 'Get 25/25 in the Times Table Speed Test' },
+  { id: 'ttrobot', e: '🤖', t: 'Robot Beater', d: 'Win a Race the Robot game' },
 ];
 const CHEERS = ['Awesome! 🎉', 'Super! ⭐', 'Brilliant! 🌟', 'You got it! 🙌', 'Fantastic! 🚀', 'Wow, clever! 🧠', 'Yay! 🥳', 'Perfect! 💯', 'Amazing! ✨'];
 const OOPS = ['Not quite — try again! 💪', 'Almost! Have another go 🙂', 'Hmm, check again 🔍', 'Oops! One more try 🌈'];
@@ -138,6 +141,7 @@ function viewHome() {
     <section class="challenges">
       <a class="chal daily ${dailyDone ? 'done' : ''}" href="#/play/daily"><span class="ce">📅</span><b>Daily Quiz</b><small>${dailyDone ? 'Done today! ✅ Play again for fun' : '10 mixed questions • +50 bonus 🪙'}</small></a>
       <a class="chal speed" href="#/play/speed"><span class="ce">⚡</span><b>Speed Challenge</b><small>60 seconds! Best: ${S.speedBest}</small></a>
+      <a class="chal ttc" href="#/tt"><span class="ce">🚀</span><b>Times Table Blast</b><small>Tables 1–10 • ${ttRank().e} ${ttRank().t}</small></a>
     </section>
     <h2 class="section-title">🗺️ Adventure Map</h2>
     <section class="map">${CHAPTERS.map((c, i) => {
@@ -417,6 +421,7 @@ function viewProgress() {
     <h2 class="section-title">🎖️ Badges</h2>
     <section class="badges">${BADGES.map(b => `<div class="badge ${S.badges.includes(b.id) ? 'got' : ''}"><span>${b.e}</span><b>${b.t}</b><small>${b.d}</small></div>`).join('')}</section>
     <h2 class="section-title">📈 For Parents</h2>
+    <p class="center"><a class="btn" href="#/tt">🚀 Times tables: ${ttRank().e} ${ttRank().t} • Blast best ${TS().best.blast} • see the heat map ➡</a></p>
     <div class="card tablewrap"><table class="prog"><tr><th>Chapter</th><th>Stars</th><th>Answered</th><th>First-try accuracy</th><th>Lessons</th></tr>${rows}</table></div>
     <div class="row settings">
       <button class="btn" id="rename">✏️ Change name</button>
@@ -451,7 +456,7 @@ function viewShop() {
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 function go(h) { location.hash = h; }
 function render() {
-  clearInterval(timer);
+  clearInterval(timer); ttStop();
   if ('speechSynthesis' in window) speechSynthesis.cancel();
   Q && (Q.keyHandler = null);
   window.scrollTo(0, 0);
@@ -467,6 +472,7 @@ function render() {
       return viewHome();
     case 'progress': return viewProgress();
     case 'shop': return viewShop();
+    case 'tt': return p[1] === 'play' ? ttStart(p[2]) : viewTT();
     default: return viewHome();
   }
 }
